@@ -4,7 +4,14 @@ import {
     ALLERGY_CATEGORY_DESCRIPTIONS
 } from './constants.js';
 
+import path from 'path';
+import { fileURLToPath } from 'url';
+import dotenv from 'dotenv';
 import JaroWinklerDistance from 'natural/lib/natural/distance/jaro-winkler_distance.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent';
@@ -29,6 +36,10 @@ const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
  * Panggil LLM via OpenRouter
  */
 const callLLM = async (prompt, retries = 3) => {
+    if (!GEMINI_API_KEY) {
+        throw new Error('GEMINI_API_KEY is not configured. Set it in backend/.env before running stage 3.');
+    }
+
     for (let attempt = 1; attempt <= retries; attempt++) {
         const response = await fetch(
             `${GEMINI_URL}?key=${GEMINI_API_KEY}`,

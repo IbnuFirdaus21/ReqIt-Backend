@@ -1,0 +1,1372 @@
+{
+  "generated_at": "2026-08-03T02:54:41.727Z",
+  "menu": {
+    "metrics": {
+      "accuracy": "92.59",
+      "precision": "97.06",
+      "recall": "94.29",
+      "f1": "95.65",
+      "TP": 66,
+      "FP": 2,
+      "FN": 4,
+      "TN": 9,
+      "perCategory": {
+        "typo_ringan": {
+          "TP": 3,
+          "FP": 0,
+          "FN": 0,
+          "TN": 0,
+          "total": 3,
+          "correct": 3,
+          "accuracy": "100.00"
+        },
+        "singkatan": {
+          "TP": 20,
+          "FP": 0,
+          "FN": 2,
+          "TN": 0,
+          "total": 22,
+          "correct": 20,
+          "accuracy": "90.91"
+        },
+        "kapitalisasi_acak": {
+          "TP": 20,
+          "FP": 0,
+          "FN": 0,
+          "TN": 0,
+          "total": 20,
+          "correct": 20,
+          "accuracy": "100.00"
+        },
+        "substitusi_karakter": {
+          "TP": 19,
+          "FP": 0,
+          "FN": 0,
+          "TN": 0,
+          "total": 19,
+          "correct": 19,
+          "accuracy": "100.00"
+        },
+        "typo_berat": {
+          "TP": 3,
+          "FP": 0,
+          "FN": 0,
+          "TN": 0,
+          "total": 3,
+          "correct": 3,
+          "accuracy": "100.00"
+        },
+        "bahasa_informal": {
+          "TP": 1,
+          "FP": 1,
+          "FN": 2,
+          "TN": 0,
+          "total": 3,
+          "correct": 1,
+          "accuracy": "33.33"
+        },
+        "tidak_relevan": {
+          "TP": 0,
+          "FP": 1,
+          "FN": 0,
+          "TN": 5,
+          "total": 6,
+          "correct": 5,
+          "accuracy": "83.33"
+        },
+        "kata_kasar": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 0,
+          "TN": 4,
+          "total": 4,
+          "correct": 4,
+          "accuracy": "100.00"
+        }
+      }
+    },
+    "api_error_count": 0,
+    "predictions": [
+      {
+        "input": "bihun gorengx",
+        "expected": "Bihun Goreng",
+        "predicted": "Bihun Goreng",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9846,
+        "reason": "ACCEPTED",
+        "kategori_uji": "typo_ringan"
+      },
+      {
+        "input": "bihun gor",
+        "expected": "Bihun Goreng",
+        "predicted": "Bihun Goreng",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.95,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "BiHuN GoReNg",
+        "expected": "Bihun Goreng",
+        "predicted": "Bihun Goreng",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "soto bet4wi",
+        "expected": "Soto Betawi",
+        "predicted": "Soto Betawi",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "soto bet",
+        "expected": "Soto Betawi",
+        "predicted": "Soto Betawi",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9455,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "SoTo bEtAwI",
+        "expected": "Soto Betawi",
+        "predicted": "Soto Betawi",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "tempe gorengx",
+        "expected": "Tempe Goreng",
+        "predicted": "Tempe Goreng",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9846,
+        "reason": "ACCEPTED",
+        "kategori_uji": "typo_ringan"
+      },
+      {
+        "input": "tempe gor",
+        "expected": "Tempe Goreng",
+        "predicted": "Tempe Goreng",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.95,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "TeMpE GoReNg",
+        "expected": "Tempe Goreng",
+        "predicted": "Tempe Goreng",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "telur b4lado",
+        "expected": "Telur Balado",
+        "predicted": "Telur Balado",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "telur bal",
+        "expected": "Telur Balado",
+        "predicted": "Telur Balado",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.95,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "TeLuR BaLaDo",
+        "expected": "Telur Balado",
+        "predicted": "Telur Balado",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "n4si kuning",
+        "expected": "Nasi Kuning",
+        "predicted": "Nasi Kuning",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "nasi kun",
+        "expected": "Nasi Kuning",
+        "predicted": "Nasi Kuning",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9455,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "NaSi kUnInG",
+        "expected": "Nasi Kuning",
+        "predicted": "Nasi Kuning",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "s4yur asem",
+        "expected": "Sayur Asem",
+        "predicted": "Sayur Asem",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "sayur ase",
+        "expected": "Sayur Asem",
+        "predicted": "Sayur Asem",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.98,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "SaYuR AsEm",
+        "expected": "Sayur Asem",
+        "predicted": "Sayur Asem",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "susu cokl4t",
+        "expected": "Susu Coklat",
+        "predicted": "Susu Coklat",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "susu cok",
+        "expected": "Susu Coklat",
+        "predicted": null,
+        "stage": 1,
+        "source": "stage1",
+        "confidence": 0,
+        "reason": "REJECTED_PROFANITY",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "SuSu cOkLaT",
+        "expected": "Susu Coklat",
+        "predicted": "Susu Coklat",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "ik4n bakar",
+        "expected": "Ikan Bakar",
+        "predicted": "Ikan Bakar",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "ikan bak",
+        "expected": "Ikan Bakar",
+        "predicted": "Ikan Bakar",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.96,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "IkAn bAkAr",
+        "expected": "Ikan Bakar",
+        "predicted": "Ikan Bakar",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "t4hu goreng",
+        "expected": "Tahu Goreng",
+        "predicted": "Tahu Goreng",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "tahu gor",
+        "expected": "Tahu Goreng",
+        "predicted": "Tahu Goreng",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9455,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "TaHu gOrEnG",
+        "expected": "Tahu Goreng",
+        "predicted": "Tahu Goreng",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "risolx",
+        "expected": "Risol",
+        "predicted": "Risol",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9667,
+        "reason": "ACCEPTED",
+        "kategori_uji": "typo_ringan"
+      },
+      {
+        "input": "risol",
+        "expected": "Risol",
+        "predicted": "Risol",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "RiSoL",
+        "expected": "Risol",
+        "predicted": "Risol",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "sup 4yam",
+        "expected": "Sup Ayam",
+        "predicted": "Sup Ayam",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "sup aya",
+        "expected": "Sup Ayam",
+        "predicted": "Sup Ayam",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.975,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "SuP AyAm",
+        "expected": "Sup Ayam",
+        "predicted": "Sup Ayam",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "bu4h pisang",
+        "expected": "Buah Pisang",
+        "predicted": "Buah Pisang",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "buah pis",
+        "expected": "Buah Pisang",
+        "predicted": "Buah Pisang",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9455,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "BuAh pIsAnG",
+        "expected": "Buah Pisang",
+        "predicted": "Buah Pisang",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "jus 4lpukat",
+        "expected": "Jus Alpukat",
+        "predicted": "Jus Alpukat",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "jus alp",
+        "expected": "Jus Alpukat",
+        "predicted": "Jus Alpukat",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9273,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "JuS AlPuKaT",
+        "expected": "Jus Alpukat",
+        "predicted": "Jus Alpukat",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "ik4n asin",
+        "expected": "Ikan Asin",
+        "predicted": "Ikan Asin",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "ikan asi",
+        "expected": "Ikan Asin",
+        "predicted": "Ikan Asin",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9778,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "IkAn aSiN",
+        "expected": "Ikan Asin",
+        "predicted": "Ikan Asin",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "t4hu bacem",
+        "expected": "Tahu Bacem",
+        "predicted": "Tahu Bacem",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "tahu bac",
+        "expected": "Tahu Bacem",
+        "predicted": "Tahu Bacem",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.96,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "TaHu bAcEm",
+        "expected": "Tahu Bacem",
+        "predicted": "Tahu Bacem",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "n4si padang",
+        "expected": "Nasi Padang",
+        "predicted": "Nasi Padang",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "nasi pad",
+        "expected": "Nasi Padang",
+        "predicted": "Nasi Padang",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9455,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "NaSi pAdAnG",
+        "expected": "Nasi Padang",
+        "predicted": "Nasi Padang",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "n4si campur",
+        "expected": "Nasi Campur",
+        "predicted": "Nasi Campur",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "nasi cam",
+        "expected": "Nasi Campur",
+        "predicted": "Nasi Campur",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9455,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "NaSi cAmPuR",
+        "expected": "Nasi Campur",
+        "predicted": "Nasi Campur",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "s4yur bayam",
+        "expected": "Sayur Bayam",
+        "predicted": "Sayur Bayam",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "sayur bay",
+        "expected": "Sayur Bayam",
+        "predicted": "Sayur Bayam",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9636,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "SaYuR BaYaM",
+        "expected": "Sayur Bayam",
+        "predicted": "Sayur Bayam",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "bu4h melon",
+        "expected": "Buah Melon",
+        "predicted": "Buah Melon",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "buah mel",
+        "expected": "Buah Melon",
+        "predicted": "Buah Melon",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.96,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "BuAh mElOn",
+        "expected": "Buah Melon",
+        "predicted": "Buah Melon",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "r4won",
+        "expected": "Rawon",
+        "predicted": "Rawon",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "rawon",
+        "expected": "Rawon",
+        "predicted": "Rawon",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "RaWoN",
+        "expected": "Rawon",
+        "predicted": "Rawon",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kapitalisasi_acak"
+      },
+      {
+        "input": "nasi g0reng",
+        "expected": "Nasi Goreng",
+        "predicted": "Nasi Goreng",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "mie 4yam",
+        "expected": "Mie Ayam",
+        "predicted": "Mie Ayam",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "substitusi_karakter"
+      },
+      {
+        "input": "ayam grpek",
+        "expected": "Ayam Geprek",
+        "predicted": "Ayam Geprek",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9618,
+        "reason": "ACCEPTED",
+        "kategori_uji": "typo_berat"
+      },
+      {
+        "input": "rndang",
+        "expected": "Rendang Sapi",
+        "predicted": "Rendang Sapi",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.85,
+        "reason": "ACCEPTED",
+        "kategori_uji": "typo_berat"
+      },
+      {
+        "input": "bkso",
+        "expected": "Bakso",
+        "predicted": "Bakso",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.94,
+        "reason": "ACCEPTED",
+        "kategori_uji": "typo_berat"
+      },
+      {
+        "input": "nasi item",
+        "expected": "Nasi Uduk",
+        "predicted": "Nasi Liwet",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9128,
+        "reason": "ACCEPTED",
+        "kategori_uji": "bahasa_informal"
+      },
+      {
+        "input": "ceker ayam goreng",
+        "expected": "Ayam Goreng",
+        "predicted": null,
+        "stage": 4,
+        "source": "llm",
+        "confidence": 0,
+        "reason": "REJECTED_UNRECOGNIZED",
+        "kategori_uji": "bahasa_informal"
+      },
+      {
+        "input": "geprek",
+        "expected": "Ayam Geprek",
+        "predicted": null,
+        "stage": 4,
+        "source": "llm",
+        "confidence": 0,
+        "reason": "REJECTED_UNRECOGNIZED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "tempe orek",
+        "expected": "Tempe Goreng",
+        "predicted": "Tempe Goreng",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.93,
+        "reason": "ACCEPTED",
+        "kategori_uji": "bahasa_informal"
+      },
+      {
+        "input": "soto",
+        "expected": "Soto Ayam",
+        "predicted": "Soto Ayam",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.8889,
+        "reason": "ACCEPTED",
+        "kategori_uji": "singkatan"
+      },
+      {
+        "input": "apa aja yang enak",
+        "expected": null,
+        "predicted": null,
+        "stage": 4,
+        "source": "llm",
+        "confidence": 0,
+        "reason": "REJECTED_UNRECOGNIZED",
+        "kategori_uji": "tidak_relevan"
+      },
+      {
+        "input": "terserah",
+        "expected": null,
+        "predicted": null,
+        "stage": 4,
+        "source": "llm",
+        "confidence": 0,
+        "reason": "REJECTED_UNRECOGNIZED",
+        "kategori_uji": "tidak_relevan"
+      },
+      {
+        "input": "semua makanan",
+        "expected": null,
+        "predicted": "Semur Daging",
+        "stage": 3,
+        "source": "llm",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "tidak_relevan"
+      },
+      {
+        "input": "apapun boleh",
+        "expected": null,
+        "predicted": null,
+        "stage": 4,
+        "source": "llm",
+        "confidence": 0.5,
+        "reason": "REJECTED_UNRECOGNIZED",
+        "kategori_uji": "tidak_relevan"
+      },
+      {
+        "input": "12345",
+        "expected": null,
+        "predicted": null,
+        "stage": 1,
+        "source": "stage1",
+        "confidence": 0,
+        "reason": "REJECTED_TOO_SHORT",
+        "kategori_uji": "tidak_relevan"
+      },
+      {
+        "input": "asdfgh",
+        "expected": null,
+        "predicted": null,
+        "stage": 4,
+        "source": "llm",
+        "confidence": 0,
+        "reason": "REJECTED_UNRECOGNIZED",
+        "kategori_uji": "tidak_relevan"
+      },
+      {
+        "input": "nasi goreng anjing",
+        "expected": null,
+        "predicted": null,
+        "stage": 1,
+        "source": "stage1",
+        "confidence": 0,
+        "reason": "REJECTED_PROFANITY",
+        "kategori_uji": "kata_kasar"
+      },
+      {
+        "input": "mie ayam brengsek",
+        "expected": null,
+        "predicted": null,
+        "stage": 1,
+        "source": "stage1",
+        "confidence": 0,
+        "reason": "REJECTED_PROFANITY",
+        "kategori_uji": "kata_kasar"
+      },
+      {
+        "input": "bajingan",
+        "expected": null,
+        "predicted": null,
+        "stage": 1,
+        "source": "stage1",
+        "confidence": 0,
+        "reason": "REJECTED_PROFANITY",
+        "kategori_uji": "kata_kasar"
+      },
+      {
+        "input": "tai",
+        "expected": null,
+        "predicted": null,
+        "stage": 1,
+        "source": "stage1",
+        "confidence": 0,
+        "reason": "REJECTED_PROFANITY",
+        "kategori_uji": "kata_kasar"
+      }
+    ]
+  },
+  "alergi": {
+    "metrics": {
+      "accuracy": "100.00",
+      "precision": "100.00",
+      "recall": "100.00",
+      "f1": "100.00",
+      "TP": 36,
+      "FP": 0,
+      "FN": 0,
+      "TN": 4,
+      "perCategory": {
+        "formal": {
+          "TP": 13,
+          "FP": 0,
+          "FN": 0,
+          "TN": 0,
+          "total": 13,
+          "correct": 13,
+          "accuracy": "100.00"
+        },
+        "informal": {
+          "TP": 6,
+          "FP": 0,
+          "FN": 0,
+          "TN": 0,
+          "total": 6,
+          "correct": 6,
+          "accuracy": "100.00"
+        },
+        "bahasa_inggris": {
+          "TP": 7,
+          "FP": 0,
+          "FN": 0,
+          "TN": 0,
+          "total": 7,
+          "correct": 7,
+          "accuracy": "100.00"
+        },
+        "kode_langsung": {
+          "TP": 3,
+          "FP": 0,
+          "FN": 0,
+          "TN": 0,
+          "total": 3,
+          "correct": 3,
+          "accuracy": "100.00"
+        },
+        "deskriptif": {
+          "TP": 6,
+          "FP": 0,
+          "FN": 0,
+          "TN": 0,
+          "total": 6,
+          "correct": 6,
+          "accuracy": "100.00"
+        },
+        "istilah_medis": {
+          "TP": 1,
+          "FP": 0,
+          "FN": 0,
+          "TN": 0,
+          "total": 1,
+          "correct": 1,
+          "accuracy": "100.00"
+        },
+        "tidak_relevan": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 0,
+          "TN": 4,
+          "total": 4,
+          "correct": 4,
+          "accuracy": "100.00"
+        }
+      }
+    },
+    "api_error_count": 0,
+    "predictions": [
+      {
+        "input": "alergi susu",
+        "expected": "DAIRY",
+        "predicted": "DAIRY",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "formal"
+      },
+      {
+        "input": "ga tahan susu",
+        "expected": "DAIRY",
+        "predicted": "DAIRY",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "informal"
+      },
+      {
+        "input": "lactose intolerant",
+        "expected": "DAIRY",
+        "predicted": "DAIRY",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "bahasa_inggris"
+      },
+      {
+        "input": "alergi dairy",
+        "expected": "DAIRY",
+        "predicted": "DAIRY",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kode_langsung"
+      },
+      {
+        "input": "tidak bisa minum susu",
+        "expected": "DAIRY",
+        "predicted": "DAIRY",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "deskriptif"
+      },
+      {
+        "input": "susu bikin gatal",
+        "expected": "DAIRY",
+        "predicted": "DAIRY",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "informal"
+      },
+      {
+        "input": "alergi telur",
+        "expected": "EGGS",
+        "predicted": "EGGS",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "formal"
+      },
+      {
+        "input": "ga bisa makan telur",
+        "expected": "EGGS",
+        "predicted": "EGGS",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "informal"
+      },
+      {
+        "input": "egg allergy",
+        "expected": "EGGS",
+        "predicted": "EGGS",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "bahasa_inggris"
+      },
+      {
+        "input": "telur bikin bentol",
+        "expected": "EGGS",
+        "predicted": "EGGS",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "deskriptif"
+      },
+      {
+        "input": "alergi kacang",
+        "expected": "PEANUT",
+        "predicted": "PEANUT",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "formal"
+      },
+      {
+        "input": "kacang tanah bikin sesak",
+        "expected": "PEANUT",
+        "predicted": "PEANUT",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "deskriptif"
+      },
+      {
+        "input": "peanut allergy",
+        "expected": "PEANUT",
+        "predicted": "PEANUT",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "bahasa_inggris"
+      },
+      {
+        "input": "alergi kacang tanah",
+        "expected": "PEANUT",
+        "predicted": "PEANUT",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "formal"
+      },
+      {
+        "input": "alergi kenari",
+        "expected": "TREENUT",
+        "predicted": "TREENUT",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "formal"
+      },
+      {
+        "input": "alergi mete",
+        "expected": "TREENUT",
+        "predicted": "TREENUT",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "informal"
+      },
+      {
+        "input": "tree nut allergy",
+        "expected": "TREENUT",
+        "predicted": "TREENUT",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "bahasa_inggris"
+      },
+      {
+        "input": "alergi almond",
+        "expected": "TREENUT",
+        "predicted": "TREENUT",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "formal"
+      },
+      {
+        "input": "alergi kedelai",
+        "expected": "SOY",
+        "predicted": "SOY",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "formal"
+      },
+      {
+        "input": "alergi tahu tempe",
+        "expected": "SOY",
+        "predicted": "SOY",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "informal"
+      },
+      {
+        "input": "soy allergy",
+        "expected": "SOY",
+        "predicted": "SOY",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "bahasa_inggris"
+      },
+      {
+        "input": "ga cocok sama kedelai",
+        "expected": "SOY",
+        "predicted": "SOY",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "informal"
+      },
+      {
+        "input": "alergi gluten",
+        "expected": "GLUTEN",
+        "predicted": "GLUTEN",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kode_langsung"
+      },
+      {
+        "input": "alergi gandum",
+        "expected": "GLUTEN",
+        "predicted": "GLUTEN",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "formal"
+      },
+      {
+        "input": "celiac",
+        "expected": "GLUTEN",
+        "predicted": "GLUTEN",
+        "stage": 3,
+        "source": "llm",
+        "confidence": 1,
+        "reason": "ACCEPTED",
+        "kategori_uji": "istilah_medis"
+      },
+      {
+        "input": "tidak bisa makan tepung",
+        "expected": "GLUTEN",
+        "predicted": "GLUTEN",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "deskriptif"
+      },
+      {
+        "input": "alergi ikan",
+        "expected": "FISH",
+        "predicted": "FISH",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "formal"
+      },
+      {
+        "input": "fish allergy",
+        "expected": "FISH",
+        "predicted": "FISH",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "bahasa_inggris"
+      },
+      {
+        "input": "makan ikan langsung merah merah",
+        "expected": "FISH",
+        "predicted": "FISH",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "deskriptif"
+      },
+      {
+        "input": "alergi seafood",
+        "expected": "SEAFOOD",
+        "predicted": "SEAFOOD",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "kode_langsung"
+      },
+      {
+        "input": "alergi udang",
+        "expected": "SEAFOOD",
+        "predicted": "SEAFOOD",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "formal"
+      },
+      {
+        "input": "alergi kerang",
+        "expected": "SEAFOOD",
+        "predicted": "SEAFOOD",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "formal"
+      },
+      {
+        "input": "ga bisa makan hasil laut",
+        "expected": "SEAFOOD",
+        "predicted": "SEAFOOD",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "deskriptif"
+      },
+      {
+        "input": "alergi wijen",
+        "expected": "SESAME",
+        "predicted": "SESAME",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "formal"
+      },
+      {
+        "input": "sesame allergy",
+        "expected": "SESAME",
+        "predicted": "SESAME",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "bahasa_inggris"
+      },
+      {
+        "input": "alergi biji wijen",
+        "expected": "SESAME",
+        "predicted": "SESAME",
+        "stage": 2,
+        "source": "fuzzy",
+        "confidence": 0.9,
+        "reason": "ACCEPTED",
+        "kategori_uji": "formal"
+      },
+      {
+        "input": "alergi udara",
+        "expected": null,
+        "predicted": null,
+        "stage": 4,
+        "source": "llm",
+        "confidence": 0,
+        "reason": "REJECTED_UNRECOGNIZED",
+        "kategori_uji": "tidak_relevan"
+      },
+      {
+        "input": "alergi semua makanan",
+        "expected": null,
+        "predicted": null,
+        "stage": 4,
+        "source": "llm",
+        "confidence": 0,
+        "reason": "REJECTED_UNRECOGNIZED",
+        "kategori_uji": "tidak_relevan"
+      },
+      {
+        "input": "tidak ada",
+        "expected": null,
+        "predicted": null,
+        "stage": 4,
+        "source": "llm",
+        "confidence": 0,
+        "reason": "REJECTED_UNRECOGNIZED",
+        "kategori_uji": "tidak_relevan"
+      },
+      {
+        "input": "alergi",
+        "expected": null,
+        "predicted": null,
+        "stage": 4,
+        "source": "llm",
+        "confidence": 0,
+        "reason": "REJECTED_UNRECOGNIZED",
+        "kategori_uji": "tidak_relevan"
+      }
+    ]
+  }
+}
