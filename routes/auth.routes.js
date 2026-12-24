@@ -1,7 +1,7 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import db, { hasUsersAllergyTypeColumn } from '../config/db.js';
+import db from '../config/db.js';
 import { getJwtSecret } from '../middleware/auth.js';
 import { createRateLimiter } from '../middleware/rateLimit.js';
 import { normalizeAllergy } from '../normalization/pipeline.js';
@@ -46,82 +46,72 @@ router.post('/register', authLimiter, async (req, res) => {
         resolvedAllergyType = allergyType;
     }
 
-    try {
-        const checkNisQuery = 'SELECT * FROM students_data WHERE nis = ?';
-        db.query(checkNisQuery, [cleanNis], async (err, results) => {
-            if (err) return res.status(500).json({ error: 'Database error' });
-
-            if (results.length === 0) {
-                return res.status(400).json({ error: 'NIS tidak ditemukan di database sekolah' });
-            }
-
-            const checkUserQuery = 'SELECT * FROM users WHERE email = ? OR nis = ?';
-            db.query(checkUserQuery, [cleanEmail, cleanNis], async (err, results) => {
-                if (err) return res.status(500).json({ error: 'Database error' });
-
-                if (results.length > 0) {
-                    return res.status(400).json({ error: 'Email atau NIS sudah terdaftar' });
-                }
-
-                let normalizedAllergies = '';
-                if (isAllergyFlag) {
-                    const allergyInputs = typeof allergiesDetails === 'string'
-                        ? allergiesDetails.split(/[,;]/).map(a => a.trim()).filter(Boolean)
-                        : [];
-
-                    if (allergyInputs.length === 0) {
-                        return res.status(400).json({
-                            error: 'Mohon sebutkan detail alergi atau makanan yang tidak disukai'
-                        });
-                    }
-
-                    const normalizedResults = await Promise.all(
-                        allergyInputs.map(a => normalizeAllergy(a))
-                    );
-
-                    const hasProfanity = normalizedResults.some(r => r.reason === 'REJECTED_PROFANITY');
-                    if (hasProfanity) {
-                        return res.status(400).json({
-                            error: 'Input alergi mengandung kata tidak pantas. Mohon gunakan bahasa yang sopan.'
-                        });
-                    }
-
-                    const accepted = [...new Set(
-                        normalizedResults.filter(r => r.accepted).map(r => r.normalized)
-                    )];
-
-                    if (accepted.length === 0) {
-                        return res.status(400).json({
-                            error: 'Alergi tidak dikenali. Contoh yang valid: susu, telur, kacang, ikan, udang, gandum, kedelai, wijen.'
-                        });
-                    }
-
-                    normalizedAllergies = accepted.join(', ');
-                }
-
-                const hashedPassword = await bcrypt.hash(password, 10);
-                const supportsAllergyType = await hasUsersAllergyTypeColumn();
-
-                const insertQuery = supportsAllergyType
-                    ? 'INSERT INTO users (email, nis, password, has_allergy, allergy_type, allergies_details) VALUES (?, ?, ?, ?, ?, ?)'
-                    : 'INSERT INTO users (email, nis, password, has_allergy, allergies_details) VALUES (?, ?, ?, ?, ?)';
-
-                const insertParams = supportsAllergyType
-                    ? [cleanEmail, cleanNis, hashedPassword, isAllergyFlag, resolvedAllergyType, normalizedAllergies]
-                    : [cleanEmail, cleanNis, hashedPassword, isAllergyFlag, normalizedAllergies];
-
-                db.query(insertQuery, insertParams, (err) => {
-                    if (err) return res.status(500).json({ error: 'Database error' });
-                    res.status(201).json({ message: 'User registered successfully' });
-                });
-            });
-        });
-    } catch {
-        res.status(500).json({ error: 'Server error' });
+    const students = await db.query('SELECT nis FROM students WHERE nis = $1', [cleanNis]);
+    if (students.length === 0) {
+        return res.status(400).json({ error: 'NIS tidak ditemukan di database sekolah' });
     }
+
+    const existing = await db.query('SELECT id FROM users WHERE email = $1 OR nis = $2', [cleanEmail, cleanNis]);
+    if (existing.length > 0) {
+        return res.status(400).json({ error: 'Email atau NIS sudah terdaftar' });
+    }
+
+    let allergies = [];
+    if (isAllergyFlag) {
+        const allergyInputs = typeof allergiesDetails === 'string'
+            ? allergiesDetails.split(/[,;]/).map(a => a.trim()).filter(Boolean)
+            : [];
+
+        if (allergyInputs.length === 0) {
+            return res.status(400).json({
+                error: 'Mohon sebutkan detail alergi atau makanan yang tidak disukai'
+            });
+        }
+
+        const normalizedResults = await Promise.all(
+            allergyInputs.map(a => normalizeAllergy(a))
+        );
+
+        const hasProfanity = normalizedResults.some(r => r.reason === 'REJECTED_PROFANITY');
+        if (hasProfanity) {
+            return res.status(400).json({
+                error: 'Input alergi mengandung kata tidak pantas. Mohon gunakan bahasa yang sopan.'
+            });
+        }
+
+        allergies = [...new Set(
+            normalizedResults.filter(r => r.accepted).map(r => r.normalized)
+        )];
+
+        if (allergies.length === 0) {
+            return res.status(400).json({
+                error: 'Alergi tidak dikenali. Contoh yang valid: susu, telur, kacang, ikan, udang, gandum, kedelai, wijen.'
+            });
+        }
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    try {
+        // Satu statement: akun dan alerginya tersimpan bersama atau tidak sama sekali.
+        await db.query(
+            `WITH new_user AS (
+                INSERT INTO users (email, nis, password_hash) VALUES ($1, $2, $3) RETURNING id
+            )
+            INSERT INTO user_allergies (user_id, allergy, type)
+            SELECT new_user.id, allergy, $5 FROM new_user, unnest($4::text[]) AS allergy`,
+            [cleanEmail, cleanNis, passwordHash, allergies, resolvedAllergyType]
+        );
+    } catch (err) {
+        if (err.code === '23505') {
+            return res.status(400).json({ error: 'Email atau NIS sudah terdaftar' });
+        }
+        throw err;
+    }
+    res.status(201).json({ message: 'User registered successfully' });
 });
 
-router.post('/login', authLimiter, (req, res) => {
+router.post('/login', authLimiter, async (req, res) => {
     const { email, password } = req.body;
     const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
@@ -136,25 +126,13 @@ router.post('/login', authLimiter, (req, res) => {
         return res.status(500).json({ error: 'Konfigurasi autentikasi server belum lengkap' });
     }
 
-    const query = 'SELECT * FROM users WHERE email = ?';
-    db.query(query, [cleanEmail], async (err, results) => {
-        if (err) return res.status(500).json({ error: 'Database error' });
+    const [user] = await db.query('SELECT * FROM users WHERE email = $1', [cleanEmail]);
+    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+        return res.status(401).json({ error: 'Email atau password salah' });
+    }
 
-        if (results.length === 0) {
-            return res.status(401).json({ error: 'Email atau password salah' });
-        }
-
-        const user = results[0];
-        const isPasswordValid = await bcrypt.compare(password, user.password);
-
-        if (!isPasswordValid) {
-            return res.status(401).json({ error: 'Email atau password salah' });
-        }
-
-        const token = jwt.sign({ id: user.id, role: user.role }, secret, { expiresIn: '1h' });
-
-        res.json({ token, user: { id: user.id, email: user.email, role: user.role } });
-    });
+    const token = jwt.sign({ id: user.id, role: user.role }, secret, { expiresIn: '1h' });
+    res.json({ token, user: { id: user.id, email: user.email, role: user.role } });
 });
 
 export default router;
