@@ -6,15 +6,13 @@ const router = express.Router();
 
 const MAX_FEEDBACK_LENGTH = 1000;
 
-router.get('/', authAdmin, (req, res) => {
-    const query = 'SELECT f.*, u.email FROM feedbacks f JOIN users u ON f.user_id = u.id ORDER BY f.created_at DESC';
-    db.query(query, (err, results) => {
-        if (err) return res.status(500).json({ error: 'Database error' });
-        res.json(results);
-    });
+router.get('/', authAdmin, async (req, res) => {
+    res.json(await db.query(
+        'SELECT f.*, u.email FROM feedbacks f JOIN users u ON f.user_id = u.id ORDER BY f.created_at DESC'
+    ));
 });
 
-router.post('/', authUser, (req, res) => {
+router.post('/', authUser, async (req, res) => {
     const userId = req.user.id;
     const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
 
@@ -26,11 +24,8 @@ router.post('/', authUser, (req, res) => {
         return res.status(400).json({ error: `Saran maksimal ${MAX_FEEDBACK_LENGTH} karakter` });
     }
 
-    const query = 'INSERT INTO feedbacks (user_id, message) VALUES (?, ?)';
-    db.query(query, [userId, message], (err) => {
-        if (err) return res.status(500).json({ error: 'Database error' });
-        res.status(201).json({ message: 'Feedback submitted successfully' });
-    });
+    await db.query('INSERT INTO feedbacks (user_id, message) VALUES ($1, $2)', [userId, message]);
+    res.status(201).json({ message: 'Feedback submitted successfully' });
 });
 
 export default router;
