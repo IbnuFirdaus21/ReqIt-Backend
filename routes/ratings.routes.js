@@ -4,22 +4,17 @@ import { authAdmin, authUser } from '../middleware/auth.js';
 
 const router = express.Router();
 
-router.get('/', authAdmin, (req, res) => {
-    const query = `
-        SELECT r.*, u.email, m.Food AS menu_name
+router.get('/', authAdmin, async (req, res) => {
+    res.json(await db.query(`
+        SELECT r.*, u.email, m.name AS menu_name
         FROM ratings r
         JOIN users u ON r.user_id = u.id
-        LEFT JOIN menus m ON r.menu_id = m.id
+        JOIN menus m ON r.menu_id = m.id
         ORDER BY r.created_at DESC
-    `;
-
-    db.query(query, (err, results) => {
-        if (err) return res.status(500).json({ error: 'Database error' });
-        res.json(results);
-    });
+    `));
 });
 
-router.post('/', authUser, (req, res) => {
+router.post('/', authUser, async (req, res) => {
     const userId = req.user.id;
     const { menuId, rating, comment } = req.body;
 
@@ -32,10 +27,8 @@ router.post('/', authUser, (req, res) => {
         return res.status(400).json({ error: 'Rating harus antara 1 sampai 5 bintang' });
     }
 
-    const parsedMenuId = menuId !== undefined && menuId !== null && menuId !== ''
-        ? parseInt(menuId, 10)
-        : null;
-    if (parsedMenuId !== null && Number.isNaN(parsedMenuId)) {
+    const parsedMenuId = Number(menuId);
+    if (!Number.isSafeInteger(parsedMenuId) || parsedMenuId < 1) {
         return res.status(400).json({ error: 'Menu ID tidak valid' });
     }
 
@@ -46,14 +39,20 @@ router.post('/', authUser, (req, res) => {
         });
     }
 
-    const insertQuery = 'INSERT INTO ratings (user_id, menu_id, rating, comment) VALUES (?, ?, ?, ?)';
-    db.query(insertQuery, [userId, parsedMenuId, numericRating, trimmedComment], (err) => {
-        if (err) {
-            console.error('Insert rating error:', err);
-            return res.status(500).json({ error: 'Database error' });
+    try {
+        await db.query(
+            `INSERT INTO ratings (user_id, menu_id, rating, comment) VALUES ($1, $2, $3, $4)
+             ON CONFLICT (user_id, menu_id) DO UPDATE SET
+                rating = excluded.rating, comment = excluded.comment, created_at = now()`,
+            [userId, parsedMenuId, numericRating, trimmedComment]
+        );
+    } catch (err) {
+        if (err.code === '23503') {
+            return res.status(400).json({ error: 'Menu tidak ditemukan' });
         }
-        res.status(201).json({ message: 'Rating submitted successfully' });
-    });
+        throw err;
+    }
+    res.status(201).json({ message: 'Rating submitted successfully' });
 });
 
 export default router;
