@@ -1,5 +1,6 @@
 import express from 'express';
 import db from '../config/db.js';
+import { authAdmin, authUser } from '../middleware/auth.js';
 import { normalizeMenuRequest } from '../normalization/pipeline.js';
 
 const router = express.Router();
@@ -40,7 +41,7 @@ function normalizeFoodName(name) {
     return mappings[normalized] || normalized;
 }
 
-router.get('/', (req, res) => {
+router.get('/', authAdmin, (req, res) => {
     const query = 'SELECT r.*, u.email FROM requests r JOIN users u ON r.user_id = u.id ORDER BY r.created_at DESC';
     db.query(query, (err, results) => {
         if (err) return res.status(500).json({ error: 'Database error' });
@@ -48,11 +49,12 @@ router.get('/', (req, res) => {
     });
 });
 
-router.post('/', async (req, res) => {
-    const { userId, menuName } = req.body;
+router.post('/', authUser, async (req, res) => {
+    const userId = req.user.id;
+    const menuName = typeof req.body?.menuName === 'string' ? req.body.menuName.trim() : '';
 
-    if (!userId || !menuName) {
-        return res.status(400).json({ error: 'User ID dan nama menu wajib diisi' });
+    if (!menuName) {
+        return res.status(400).json({ error: 'Nama menu wajib diisi' });
     }
 
     const normalized = await normalizeMenuRequest(menuName);
@@ -83,7 +85,7 @@ router.post('/', async (req, res) => {
     };
 
     if (enforceOneRequestPerDay) {
-        const checkQuery = 'SELECT * FROM requests WHERE user_id = ? AND DATE(created_at) = CURDATE()';
+        const checkQuery = 'SELECT id FROM requests WHERE user_id = ? AND DATE(created_at) = CURDATE()';
         db.query(checkQuery, [userId], (err, results) => {
             if (err) return res.status(500).json({ error: 'Database error' });
 
@@ -100,7 +102,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-router.get('/summary', (req, res) => {
+router.get('/summary', authAdmin, (req, res) => {
     const query = 'SELECT menu_name, COUNT(*) as total FROM requests GROUP BY menu_name ORDER BY total DESC';
     db.query(query, (err, results) => {
         if (err) return res.status(500).json({ error: 'Database error' });

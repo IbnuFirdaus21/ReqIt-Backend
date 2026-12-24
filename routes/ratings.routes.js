@@ -1,14 +1,15 @@
 import express from 'express';
 import db from '../config/db.js';
+import { authAdmin, authUser } from '../middleware/auth.js';
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
+router.get('/', authAdmin, (req, res) => {
     const query = `
         SELECT r.*, u.email, m.Food AS menu_name
         FROM ratings r
         JOIN users u ON r.user_id = u.id
-        JOIN menus m ON r.menu_id = m.id
+        LEFT JOIN menus m ON r.menu_id = m.id
         ORDER BY r.created_at DESC
     `;
 
@@ -18,23 +19,27 @@ router.get('/', (req, res) => {
     });
 });
 
-router.post('/', (req, res) => {
-    const { userId, menuId, rating, comment } = req.body;
+router.post('/', authUser, (req, res) => {
+    const userId = req.user.id;
+    const { menuId, rating, comment } = req.body;
 
-    if (!userId || rating === undefined || rating === null) {
-        return res.status(400).json({ error: 'User ID dan rating wajib diisi' });
+    if (rating === undefined || rating === null) {
+        return res.status(400).json({ error: 'Rating wajib diisi' });
     }
 
     const numericRating = parseInt(rating, 10);
-    if (Number.isNaN(numericRating)) {
-        return res.status(400).json({ error: 'Rating harus berupa angka' });
-    }
-
-    if (numericRating < 1 || numericRating > 5) {
+    if (Number.isNaN(numericRating) || numericRating < 1 || numericRating > 5) {
         return res.status(400).json({ error: 'Rating harus antara 1 sampai 5 bintang' });
     }
 
-    const trimmedComment = (comment || '').trim();
+    const parsedMenuId = menuId !== undefined && menuId !== null && menuId !== ''
+        ? parseInt(menuId, 10)
+        : null;
+    if (parsedMenuId !== null && Number.isNaN(parsedMenuId)) {
+        return res.status(400).json({ error: 'Menu ID tidak valid' });
+    }
+
+    const trimmedComment = typeof comment === 'string' ? comment.trim() : '';
     if (numericRating <= 3 && !trimmedComment) {
         return res.status(400).json({
             error: 'Untuk rating 3 ke bawah, mohon tuliskan alasan pada kolom umpan balik'
@@ -42,7 +47,7 @@ router.post('/', (req, res) => {
     }
 
     const insertQuery = 'INSERT INTO ratings (user_id, menu_id, rating, comment) VALUES (?, ?, ?, ?)';
-    db.query(insertQuery, [userId, menuId, numericRating, trimmedComment], (err) => {
+    db.query(insertQuery, [userId, parsedMenuId, numericRating, trimmedComment], (err) => {
         if (err) {
             console.error('Insert rating error:', err);
             return res.status(500).json({ error: 'Database error' });
