@@ -5,7 +5,7 @@ This backend service powers the API layer for the MBG web application. It handle
 ## What this backend provides
 
 - Express.js REST API server
-- MySQL database integration
+- Supabase (Postgres) database integration
 - User registration and login with JWT authentication
 - Menu CRUD endpoints for daily menu management
 - Request submission and summary endpoints
@@ -17,7 +17,7 @@ This backend service powers the API layer for the MBG web application. It handle
 
 - Node.js
 - Express.js
-- MySQL
+- Supabase (Postgres) via `pg`
 - bcryptjs for password hashing
 - jsonwebtoken for authentication
 - multer for file uploads
@@ -35,7 +35,7 @@ This backend service powers the API layer for the MBG web application. It handle
 
 - Node.js 18 or newer
 - npm
-- MySQL database running locally or remotely
+- A Supabase project
 - An OpenRouter API key if you want chatbot responses to work
 
 ## Setup
@@ -48,16 +48,14 @@ This backend service powers the API layer for the MBG web application. It handle
    ```bash
    npm install
    ```
-3. Create a .env file with the required values:
+3. Run `migrations/001_init_supabase.sql` once in the Supabase SQL Editor (only for a new, empty project).
+4. Create a .env file (see `.env.example`) with the required values:
    ```bash
-   DB_HOST=localhost
-   DB_USER=root
-   DB_PASSWORD=
-   DB_NAME=mbg_db
+   DATABASE_URL=your-supabase-session-pooler-url
    JWT_SECRET=your-secret-key
    OPENROUTER_API_KEY=your-openrouter-key
    ```
-4. Start the server:
+5. Start the server:
    ```bash
    npm start
    ```
@@ -97,6 +95,7 @@ The backend will run on http://localhost:8800.
 
 ## Notes
 
-- The backend expects a MySQL schema that includes tables such as users, menus, requests, ratings, feedbacks, and students_data.
+- Tables: students, users, user_allergies, menus, requests, ratings, feedbacks, normalization_traces. See `migrations/001_init_supabase.sql`.
+- Students can only register with a NIS that exists in the `students` table.
 - Uploaded menu images are stored in the uploads folder.
 - The normalization pipeline is used to clean and validate menu inputs and allergy details.
