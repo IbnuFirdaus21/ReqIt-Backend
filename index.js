@@ -41,7 +41,7 @@ app.use((err, req, res, next) => {
         return res.status(400).json({ error: 'Ukuran file maksimal 2 MB.' });
     }
     if (err) {
-        return res.status(400).json({ error: err.message || 'Terjadi kesalahan pada permintaan.' });
+        return res.status(err.status || 400).json({ error: err.message || 'Terjadi kesalahan pada permintaan.' });
     }
     next();
 });
