@@ -41,12 +41,10 @@ function normalizeFoodName(name) {
     return mappings[normalized] || normalized;
 }
 
-router.get('/', authAdmin, (req, res) => {
-    const query = 'SELECT r.*, u.email FROM requests r JOIN users u ON r.user_id = u.id ORDER BY r.created_at DESC';
-    db.query(query, (err, results) => {
-        if (err) return res.status(500).json({ error: 'Database error' });
-        res.json(results);
-    });
+router.get('/', authAdmin, async (req, res) => {
+    res.json(await db.query(
+        'SELECT r.*, u.email FROM requests r JOIN users u ON r.user_id = u.id ORDER BY r.created_at DESC'
+    ));
 });
 
 router.post('/', authUser, async (req, res) => {
@@ -69,56 +67,47 @@ router.post('/', authUser, async (req, res) => {
 
     // Demo: batasi satu request per user per hari untuk pengujian filtering.
     const enforceOneRequestPerDay = process.env.DISABLE_DAILY_REQUEST_LIMIT !== 'true';
-    const saveRequest = () => {
-        const query = 'INSERT INTO requests (user_id, menu_name) VALUES (?, ?)';
-        db.query(query, [userId, normalized.normalized], (err) => {
-            if (err) return res.status(500).json({ error: 'Database error' });
-            res.status(201).json({
-                message: 'Request berhasil dikirim!',
-                original: menuName,
-                normalized: normalized.normalized,
-                menuId: normalized.menuId,
-                confidence: normalized.confidence,
-                stage: normalized.stage
-            });
-        });
-    };
-
     if (enforceOneRequestPerDay) {
-        const checkQuery = 'SELECT id FROM requests WHERE user_id = ? AND DATE(created_at) = CURDATE()';
-        db.query(checkQuery, [userId], (err, results) => {
-            if (err) return res.status(500).json({ error: 'Database error' });
-
-            if (results.length > 0) {
-                return res.status(400).json({
-                    error: 'Anda sudah mengirim request hari ini. Coba lagi besok.'
-                });
-            }
-
-            saveRequest();
-        });
-    } else {
-        saveRequest();
+        const existing = await db.query(
+            `SELECT id FROM requests
+             WHERE user_id = $1 AND created_at >= today_wib()::timestamp AT TIME ZONE 'Asia/Jakarta'
+             LIMIT 1`,
+            [userId]
+        );
+        if (existing.length > 0) {
+            return res.status(400).json({
+                error: 'Anda sudah mengirim request hari ini. Coba lagi besok.'
+            });
+        }
     }
+
+    await db.query('INSERT INTO requests (user_id, menu_name) VALUES ($1, $2)', [userId, normalized.normalized]);
+    res.status(201).json({
+        message: 'Request berhasil dikirim!',
+        original: menuName,
+        normalized: normalized.normalized,
+        menuId: normalized.menuId,
+        confidence: normalized.confidence,
+        stage: normalized.stage
+    });
 });
 
-router.get('/summary', authAdmin, (req, res) => {
-    const query = 'SELECT menu_name, COUNT(*) as total FROM requests GROUP BY menu_name ORDER BY total DESC';
-    db.query(query, (err, results) => {
-        if (err) return res.status(500).json({ error: 'Database error' });
+router.get('/summary', authAdmin, async (req, res) => {
+    const results = await db.query(
+        'SELECT menu_name, COUNT(*) AS total FROM requests GROUP BY menu_name ORDER BY total DESC'
+    );
 
-        const mergedData = {};
-        results.forEach(row => {
-            const food = normalizeFoodName(row.menu_name);
-            mergedData[food] = (mergedData[food] || 0) + row.total;
-        });
-
-        const finalData = Object.keys(mergedData)
-            .map(food => ({ food, total: mergedData[food] }))
-            .sort((a, b) => b.total - a.total);
-
-        res.json(finalData);
+    const mergedData = {};
+    results.forEach(row => {
+        const food = normalizeFoodName(row.menu_name);
+        mergedData[food] = (mergedData[food] || 0) + row.total;
     });
+
+    const finalData = Object.keys(mergedData)
+        .map(food => ({ food, total: mergedData[food] }))
+        .sort((a, b) => b.total - a.total);
+
+    res.json(finalData);
 });
 
 export default router;
