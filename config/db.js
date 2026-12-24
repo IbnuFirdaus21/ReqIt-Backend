@@ -1,45 +1,53 @@
 import 'dotenv/config';
-import mysql from 'mysql';
+import pg from 'pg';
 
-const db = mysql.createPool({
-    connectionLimit: 10,
-    host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'mbg_db'
+// bigint (id) dibaca sebagai number supaya bentuk JSON API tetap sama.
+pg.types.setTypeParser(pg.types.builtins.INT8, Number);
+
+const connectionString = process.env.DATABASE_URL;
+const isLocal = /@(localhost|127\.0\.0\.1)[:/]/.test(connectionString || '');
+
+const pool = new pg.Pool({
+    connectionString,
+    max: 10,
+    connectionTimeoutMillis: 10_000,
+    // Koneksi ke Supabase dienkripsi. Sertifikatnya memakai CA milik Supabase
+    // yang tidak dikenal Node, jadi verifikasi CA dilewati.
+    ssl: isLocal ? false : { rejectUnauthorized: false }
 });
+
+// Koneksi idle yang diputus server tidak boleh mematikan proses.
+pool.on('error', (err) => console.error('Database pool error:', err.message));
+
+const db = {
+    async query(text, params) {
+        if (!connectionString) {
+            throw Object.assign(new Error('Database error'), { status: 500 });
+        }
+        try {
+            return (await pool.query(text, params)).rows;
+        } catch (err) {
+            console.error('Database error:', err.message);
+            // Detail query tidak dibocorkan ke client.
+            throw Object.assign(new Error('Database error'), { status: 500, code: err.code });
+        }
+    }
+};
 
 globalThis.__db = db;
 
-let allergyTypeColumnSupported = null;
-
-const hasUsersAllergyTypeColumn = () => {
-    if (allergyTypeColumnSupported !== null) {
-        return Promise.resolve(allergyTypeColumnSupported);
+const connectDB = async () => {
+    if (!connectionString) {
+        console.error('DATABASE_URL belum diisi di .env. Lihat .env.example.');
+        return;
     }
-
-    return new Promise((resolve) => {
-        db.query("SHOW COLUMNS FROM users LIKE 'allergy_type'", (err, results) => {
-            if (err) {
-                resolve(false);
-                return;
-            }
-            allergyTypeColumnSupported = Array.isArray(results) && results.length > 0;
-            resolve(allergyTypeColumnSupported);
-        });
-    });
+    try {
+        await db.query('select 1');
+        console.log('Connected to Supabase Postgres!');
+    } catch {
+        console.error('Database connection failed. Cek DATABASE_URL di .env.');
+    }
 };
 
-const connectDB = () => {
-    db.getConnection((err, connection) => {
-        if (err) {
-            console.error('Database connection failed:', err);
-            return;
-        }
-        connection.release();
-        console.log('Connected to MySQL database pool!');
-    });
-};
-
-export { db, connectDB, hasUsersAllergyTypeColumn };
+export { db, connectDB };
 export default db;
