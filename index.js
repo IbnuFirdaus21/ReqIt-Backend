@@ -14,9 +14,12 @@ import adminRoutes from './routes/admin.routes.js';
 const app = express();
 const PORT = process.env.PORT || 8800;
 
-// Middleware
-app.use(cors());
-app.use(express.json());
+const allowedOrigins = process.env.FRONTEND_URL
+    ? process.env.FRONTEND_URL.split(',').map(origin => origin.trim()).filter(Boolean)
+    : null;
+
+app.use(cors(allowedOrigins ? { origin: allowedOrigins } : undefined));
+app.use(express.json({ limit: '1mb' }));
 app.use('/uploads', express.static('uploads'));
 
 // Database connection
@@ -31,6 +34,17 @@ app.use('/api/feedbacks', feedbacksRoutes);
 app.use('/api/allergies', allergiesRoutes);
 app.use('/api/chatbot', chatbotRoutes);
 app.use('/api/admin', adminRoutes);
+
+// Global error handler (termasuk error Multer upload)
+app.use((err, req, res, next) => {
+    if (err?.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({ error: 'Ukuran file maksimal 2 MB.' });
+    }
+    if (err) {
+        return res.status(400).json({ error: err.message || 'Terjadi kesalahan pada permintaan.' });
+    }
+    next();
+});
 
 app.listen(PORT, () => {
     console.log(`Backend is running on port ${PORT}!`);
