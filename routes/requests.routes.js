@@ -8,7 +8,17 @@ const router = express.Router();
 const REJECTION_MESSAGES = {
     REJECTED_PROFANITY: 'Input mengandung kata tidak pantas. Mohon gunakan bahasa yang sopan.',
     REJECTED_TOO_SHORT: 'Input terlalu pendek. Mohon tulis nama menu yang lebih lengkap.',
-    REJECTED_UNRECOGNIZED: 'Menu tidak dikenali. Mohon tulis nama menu yang tersedia.'
+    REJECTED_UNRECOGNIZED: 'Menu tidak dikenali. Coba tulis lebih lengkap, misalnya "mie goreng" atau "soto ayam".'
+};
+
+const MAX_MENU_NAME_LENGTH = 100;
+
+// Awal periode ringkasan menurut tanggal WIB, null berarti sejak awal
+const SUMMARY_START_DATES = {
+    today: 'today_wib()',
+    week: 'today_wib() - 6',
+    month: 'today_wib() - 29',
+    all: null
 };
 
 function normalizeFoodName(name) {
@@ -55,7 +65,15 @@ router.post('/', authUser, async (req, res) => {
         return res.status(400).json({ error: 'Nama menu wajib diisi' });
     }
 
+    if (menuName.length > MAX_MENU_NAME_LENGTH) {
+        return res.status(400).json({ error: `Nama menu maksimal ${MAX_MENU_NAME_LENGTH} karakter` });
+    }
+
     const normalized = await normalizeMenuRequest(menuName);
+
+    if (normalized.reason === 'API_ERROR') {
+        return res.status(503).json({ error: 'Pengecekan menu sedang sibuk. Coba kirim lagi sebentar.' });
+    }
 
     if (!normalized.accepted) {
         return res.status(400).json({
@@ -67,21 +85,21 @@ router.post('/', authUser, async (req, res) => {
 
     // Demo: batasi satu request per user per hari untuk pengujian filtering.
     const enforceOneRequestPerDay = process.env.DISABLE_DAILY_REQUEST_LIMIT !== 'true';
-    if (enforceOneRequestPerDay) {
-        const existing = await db.query(
-            `SELECT id FROM requests
-             WHERE user_id = $1 AND created_at >= today_wib()::timestamp AT TIME ZONE 'Asia/Jakarta'
-             LIMIT 1`,
-            [userId]
+    try {
+        await db.query(
+            `INSERT INTO requests (user_id, menu_name, limit_date)
+             VALUES ($1, $2, CASE WHEN $3::boolean THEN today_wib() END)`,
+            [userId, normalized.normalized, enforceOneRequestPerDay]
         );
-        if (existing.length > 0) {
+    } catch (err) {
+        if (err.constraint === 'requests_user_id_limit_date_key') {
             return res.status(400).json({
                 error: 'Anda sudah mengirim request hari ini. Coba lagi besok.'
             });
         }
+        throw err;
     }
 
-    await db.query('INSERT INTO requests (user_id, menu_name) VALUES ($1, $2)', [userId, normalized.normalized]);
     res.status(201).json({
         message: 'Request berhasil dikirim!',
         original: menuName,
@@ -93,9 +111,19 @@ router.post('/', authUser, async (req, res) => {
 });
 
 router.get('/summary', authAdmin, async (req, res) => {
-    const results = await db.query(
-        'SELECT menu_name, COUNT(*) AS total FROM requests GROUP BY menu_name ORDER BY total DESC'
-    );
+    const range = req.query.range ?? 'today';
+    if (!Object.hasOwn(SUMMARY_START_DATES, range)) {
+        return res.status(400).json({ error: 'Periode tidak valid' });
+    }
+
+    const startDate = SUMMARY_START_DATES[range];
+    const results = await db.query(`
+        SELECT menu_name, COUNT(*) AS total
+        FROM requests
+        ${startDate ? `WHERE created_at >= (${startDate})::timestamp AT TIME ZONE 'Asia/Jakarta'` : ''}
+        GROUP BY menu_name
+        ORDER BY total DESC
+    `);
 
     const mergedData = {};
     results.forEach(row => {
