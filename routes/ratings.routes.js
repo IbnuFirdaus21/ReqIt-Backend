@@ -4,6 +4,8 @@ import { authAdmin, authUser } from '../middleware/auth.js';
 
 const router = express.Router();
 
+const MAX_COMMENT_LENGTH = 1000;
+
 router.get('/', authAdmin, async (req, res) => {
     res.json(await db.query(`
         SELECT r.*, u.email, m.name AS menu_name
@@ -33,6 +35,9 @@ router.post('/', authUser, async (req, res) => {
     }
 
     const trimmedComment = typeof comment === 'string' ? comment.trim() : '';
+    if (trimmedComment.length > MAX_COMMENT_LENGTH) {
+        return res.status(400).json({ error: `Komentar maksimal ${MAX_COMMENT_LENGTH} karakter` });
+    }
     if (numericRating <= 3 && !trimmedComment) {
         return res.status(400).json({
             error: 'Untuk rating 3 ke bawah, mohon tuliskan alasan pada kolom umpan balik'
@@ -47,7 +52,7 @@ router.post('/', authUser, async (req, res) => {
             [userId, parsedMenuId, numericRating, trimmedComment]
         );
     } catch (err) {
-        if (err.code === '23503') {
+        if (err.constraint === 'ratings_menu_id_fkey') {
             return res.status(400).json({ error: 'Menu tidak ditemukan' });
         }
         throw err;
