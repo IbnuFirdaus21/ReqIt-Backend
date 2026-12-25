@@ -1,9 +1,12 @@
 import express from 'express';
 import db from '../config/db.js';
 import { authAdmin } from '../middleware/auth.js';
-import { upload } from '../middleware/upload.js';
+import { upload, createImageName } from '../middleware/upload.js';
 
 const router = express.Router();
+
+const MAX_NAME_LENGTH = 100;
+const MAX_DESCRIPTION_LENGTH = 500;
 
 router.get('/', async (req, res) => {
     res.json(await db.query(
@@ -21,22 +24,29 @@ router.get('/today', async (req, res) => {
 router.post('/', authAdmin, upload.single('image'), async (req, res) => {
     const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
     const description = typeof req.body?.description === 'string' ? req.body.description.trim() : '';
-    const image = req.file ? `/uploads/${req.file.filename}` : null;
+    const image = req.file ? `/uploads/${createImageName(req.file)}` : null;
 
     if (!name || !description) {
-        return res.status(400).json({ error: 'Name and description are required' });
+        return res.status(400).json({ error: 'Nama dan deskripsi menu wajib diisi' });
+    }
+    if (name.length > MAX_NAME_LENGTH) {
+        return res.status(400).json({ error: `Nama menu maksimal ${MAX_NAME_LENGTH} karakter` });
+    }
+    if (description.length > MAX_DESCRIPTION_LENGTH) {
+        return res.status(400).json({ error: `Deskripsi maksimal ${MAX_DESCRIPTION_LENGTH} karakter` });
     }
 
     // Satu menu per hari: unggahan kedua di hari yang sama mengubah menu tadi.
     // Gambar lama dipertahankan jika admin tidak mengunggah gambar baru.
     const [{ inserted }] = await db.query(
-        `INSERT INTO menus (name, description, image) VALUES ($1, $2, $3)
+        `INSERT INTO menus (name, description, image, image_data) VALUES ($1, $2, $3, $4)
          ON CONFLICT (menu_date) DO UPDATE SET
             name = excluded.name,
             description = excluded.description,
-            image = COALESCE(excluded.image, menus.image)
+            image = COALESCE(excluded.image, menus.image),
+            image_data = COALESCE(excluded.image_data, menus.image_data)
          RETURNING (xmax = 0) AS inserted`,
-        [name, description, image]
+        [name, description, image, req.file?.buffer ?? null]
     );
 
     if (inserted) {

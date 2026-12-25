@@ -18,30 +18,24 @@ const ALLOWED_EXTENSIONS = new Set([
 
 const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, 'uploads/');
-    },
-    filename: (req, file, cb) => {
-        const ext = path.extname(file.originalname).toLowerCase();
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, `${file.fieldname}-${uniqueSuffix}${ext}`);
-    }
-});
-
 const fileFilter = (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
     if (!ALLOWED_MIME_TYPES.has(file.mimetype) || !ALLOWED_EXTENSIONS.has(ext)) {
-        cb(new Error('Format gambar tidak didukung. Gunakan JPG, PNG, WEBP, atau GIF.'));
+        cb(Object.assign(new Error('Format gambar tidak didukung. Gunakan JPG, PNG, WEBP, atau GIF.'), { status: 400 }));
         return;
     }
     cb(null, true);
 };
 
 const upload = multer({
-    storage,
+    storage: multer.memoryStorage(),
     fileFilter,
     limits: { fileSize: MAX_FILE_SIZE_BYTES }
 });
 
-export { upload };
+const createImageName = (file) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    return `${file.fieldname}-${Date.now()}-${Math.round(Math.random() * 1E9)}${ext}`;
+};
+
+export { upload, createImageName };
