@@ -1,9 +1,19 @@
-const createRateLimiter = ({ windowMs = 60_000, max = 30, message = 'Terlalu banyak permintaan. Coba lagi sebentar.' } = {}) => {
+const MAX_TRACKED_KEYS = 5000;
+
+const createRateLimiter = ({ windowMs = 60_000, max = 30, message = 'Terlalu banyak permintaan. Coba lagi sebentar.', keyOf = () => '' } = {}) => {
     const hits = new Map();
 
     return (req, res, next) => {
         const now = Date.now();
-        const key = req.ip || req.socket?.remoteAddress || 'unknown';
+        // Satu sekolah sering memakai satu IP yang sama. keyOf menambah pembeda, misalnya email.
+        const key = `${req.ip || req.socket?.remoteAddress || 'unknown'}|${keyOf(req)}`;
+
+        if (hits.size > MAX_TRACKED_KEYS) {
+            for (const [oldKey, { resetAt }] of hits) {
+                if (now >= resetAt) hits.delete(oldKey);
+            }
+        }
+
         const entry = hits.get(key);
 
         if (!entry || now >= entry.resetAt) {
