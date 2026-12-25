@@ -232,4 +232,5 @@ const runEvaluation = async () => {
     }
 };
 
+process.env.LLM_RATE_LIMIT_WAIT_MS ??= '30000';
 runEvaluation();

@@ -39,14 +39,18 @@ const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
  * Panggil LLM via Gemini API
  */
 const callLLM = async (prompt, systemInstruction, retries = 3) => {
+    // Saat siswa menunggu, batas kuota langsung dianggap gagal. Hanya evaluate.js
+    // yang mengisi variabel ini supaya antre dan mencoba lagi.
+    const rateLimitWaitMs = Number(process.env.LLM_RATE_LIMIT_WAIT_MS) || 0;
+
     if (!GEMINI_API_KEY) {
         throw new Error('GEMINI_API_KEY is not configured. Set it in backend/.env before running stage 3.');
     }
 
     for (let attempt = 1; attempt <= retries; attempt++) {
-        const response = await fetch(
-            `${GEMINI_URL}?key=${GEMINI_API_KEY}`,
-            {
+        let response;
+        try {
+            response = await fetch(`${GEMINI_URL}?key=${GEMINI_API_KEY}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -59,13 +63,17 @@ const callLLM = async (prompt, systemInstruction, retries = 3) => {
                         maxOutputTokens: 100
                     }
                 }),
-                signal: AbortSignal.timeout(15000)
-            }
-        );
+                signal: AbortSignal.timeout(5000)
+            });
+        } catch (err) {
+            // Biasanya dijawab di bawah 1 detik, tapi sesekali macet. Coba sekali lagi.
+            if (err.name === 'TimeoutError' && attempt === 1) continue;
+            throw err;
+        }
 
-        if (response.status === 429) {
-            console.log(`    Rate limited. Tunggu 30s (attempt ${attempt}/${retries})...`);
-            await sleep(30000);
+        if (response.status === 429 && rateLimitWaitMs > 0) {
+            console.log(`    Rate limited. Tunggu ${rateLimitWaitMs / 1000}s (attempt ${attempt}/${retries})...`);
+            await sleep(rateLimitWaitMs);
             continue;
         }
 
@@ -118,7 +126,7 @@ const stage3LLMMenu = async (cleanedInput) => {
         return { matched: false, result: null, confidence: 0.0 };
     } catch (err) {
         console.error('Stage 3 Menu LLM error:', err.message);
-        return { matched: false, result: null, confidence: 0.0 };
+        return { matched: false, result: null, confidence: 0.0, apiError: true };
     }
 };
 
@@ -157,7 +165,7 @@ const stage3LLMAllergy = async (cleanedInput) => {
         return { matched: false, result: null, confidence: 0.0 };
     } catch (err) {
         console.error('Stage 3 Allergy LLM error:', err.message);
-        return { matched: false, result: null, confidence: 0.0 };
+        return { matched: false, result: null, confidence: 0.0, apiError: true };
     }
 };
 

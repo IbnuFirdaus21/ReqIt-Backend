@@ -8,9 +8,10 @@ const PROFANITY_LIST = [
     'setan', 'iblis', 'laknat', 'kurang ajar'
 ];
 
-const containsProfanity = (text) => {
+const containsProfanity = (text, allowedWords = []) => {
     const words = text.split(/\s+/);
     return PROFANITY_LIST.some(badWord => {
+        if (allowedWords.includes(badWord)) return false;
         if (badWord.includes(' ')) {
             return text.includes(badWord);
         }
@@ -18,7 +19,8 @@ const containsProfanity = (text) => {
     });
 };
 
-const stage1Clean = (rawInput) => {
+// allowedWords: kata yang kasar di domain lain tapi wajar di sini, misalnya "babi" pada alergi
+const stage1Clean = (rawInput, { allowedWords = [] } = {}) => {
     if (!rawInput || typeof rawInput !== 'string') {
         return { cleaned: '', isProfanity: false, isRejected: true };
     }
@@ -32,7 +34,7 @@ const stage1Clean = (rawInput) => {
     text = text.replace(/[^a-z\s]/g, '');
     text = text.replace(/\s+/g, ' ').trim();
 
-    const isProfanity = containsProfanity(text);
+    const isProfanity = containsProfanity(text, allowedWords);
     if (isProfanity) {
         return { cleaned: text, isProfanity: true, isRejected: true };
     }
@@ -50,7 +52,9 @@ const stage1Clean = (rawInput) => {
     const consonants = (text.replace(/\s/g, '').match(/[bcdfghjklmnpqrstvwxyz]/g) || []).length;
     const vowels = (text.replace(/\s/g, '').match(/[aiueo]/g) || []).length;
 
-    if (vowels === 0 || consonants < 2) {
+    // Kata makanan pendek seperti "mie", "ubi", dan "kue" hanya punya satu konsonan
+    const minConsonants = consonants + vowels <= 3 ? 1 : 2;
+    if (vowels === 0 || consonants < minConsonants) {
         return { cleaned: text, isProfanity: false, isRejected: true };
     }
 

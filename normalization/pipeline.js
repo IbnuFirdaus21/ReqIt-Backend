@@ -1,5 +1,5 @@
 import { stage1Clean } from './stage1_cleaning.js';
-import { stage2FuzzyMenu, stage2FuzzyAllergy } from './stage2_fuzzy.js';
+import { stage2FuzzyMenu, stage2FuzzyAllergy, mentionsNoFood } from './stage2_fuzzy.js';
 import { stage3LLMMenu, stage3LLMAllergy } from './stage3_llm.js';
 import { stage4MenuDecision, stage4AllergyDecision } from './stage4_threshold.js';
 import { createTrace, logStage, saveTrace } from './trace.js';
@@ -136,7 +136,7 @@ const normalizeMenuRequest = async (rawInput) => {
         confidence: stage3Decision.confidence,
         source: 'llm',
         stage: 4,
-        reason: 'REJECTED_UNRECOGNIZED',
+        reason: stage3Result.apiError ? 'API_ERROR' : 'REJECTED_UNRECOGNIZED',
         cleanedInput: stage1Result.cleaned
     }, 'REJECTED');
 };
@@ -148,6 +148,7 @@ const normalizeMenuRequest = async (rawInput) => {
  * @returns {Promise<{
  *   accepted: boolean,
  *   normalized: string|null,
+ *   categories: string[],
  *   confidence: number,
  *   source: string,
  *   stage: number,
@@ -165,7 +166,7 @@ const normalizeAllergy = async (rawInput) => {
 
     // STAGE 1: Rule-Based Cleaning
     const stage1StartedAt = Date.now();
-    const stage1Result = stage1Clean(rawInput);
+    const stage1Result = stage1Clean(rawInput, { allowedWords: ['babi'] });
     logStage(trace, 1, 'stage1_cleaning', {
         input: rawInput,
         output: stage1Result,
@@ -182,10 +183,25 @@ const normalizeAllergy = async (rawInput) => {
         return finalizeTrace({
             accepted: false,
             normalized: null,
+            categories: [],
             confidence: 0,
             source: 'stage1',
             stage: 1,
             reason: stage1Result.isProfanity ? 'REJECTED_PROFANITY' : 'REJECTED_TOO_SHORT',
+            cleanedInput: stage1Result.cleaned
+        }, 'REJECTED');
+    }
+
+    // Tidak menyebut makanan apa pun ("ga tahu", "tidak ada"), tidak perlu diteruskan ke LLM
+    if (mentionsNoFood(stage1Result.cleaned)) {
+        return finalizeTrace({
+            accepted: false,
+            normalized: null,
+            categories: [],
+            confidence: 0,
+            source: 'stage1',
+            stage: 1,
+            reason: 'REJECTED_NO_FOOD',
             cleanedInput: stage1Result.cleaned
         }, 'REJECTED');
     }
@@ -215,6 +231,7 @@ const normalizeAllergy = async (rawInput) => {
         return finalizeTrace({
             accepted: true,
             normalized: stage2Decision.result,
+            categories: stage2Result.categories,
             confidence: stage2Decision.confidence,
             source: 'fuzzy',
             stage: 2,
@@ -246,6 +263,7 @@ const normalizeAllergy = async (rawInput) => {
         return finalizeTrace({
             accepted: true,
             normalized: stage3Decision.result,
+            categories: [stage3Decision.result],
             confidence: stage3Decision.confidence,
             source: 'llm',
             stage: 3,
@@ -258,10 +276,11 @@ const normalizeAllergy = async (rawInput) => {
     return finalizeTrace({
         accepted: false,
         normalized: null,
+        categories: [],
         confidence: stage3Decision.confidence,
         source: 'llm',
         stage: 4,
-        reason: 'REJECTED_UNRECOGNIZED',
+        reason: stage3Result.apiError ? 'API_ERROR' : 'REJECTED_UNRECOGNIZED',
         cleanedInput: stage1Result.cleaned
     }, 'REJECTED');
 };
