@@ -12,7 +12,8 @@ router.get('/summary', authAdmin, async (req, res) => {
             COALESCE(s.class, '-') AS class,
             u.email,
             MIN(a.type) AS allergy_type,
-            STRING_AGG(a.allergy, ', ' ORDER BY a.allergy) AS allergies_details
+            STRING_AGG(a.allergy, ', ' ORDER BY a.allergy) AS allergies_details,
+            u.allergy_note
         FROM user_allergies a
         JOIN users u ON u.id = a.user_id
         JOIN students s ON s.nis = u.nis
