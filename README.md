@@ -28,7 +28,7 @@ This backend service powers the API layer for the MBG web application. It handle
 
 - index.js: main server entry point and API routes
 - normalization/: menu and allergy normalization pipeline logic
-- uploads/: uploaded menu images
+- vercel.json: Vercel region (close to the Supabase database)
 - data/: sample datasets used by the normalization pipeline
 
 ## Prerequisites
@@ -48,7 +48,7 @@ This backend service powers the API layer for the MBG web application. It handle
    ```bash
    npm install
    ```
-3. Run `migrations/001_init_supabase.sql` once in the Supabase SQL Editor (only for a new, empty project).
+3. Run every file in `migrations/` in order in the Supabase SQL Editor (only for a new, empty project).
 4. Create a .env file (see `.env.example`) with the required values:
    ```bash
    DATABASE_URL=your-supabase-session-pooler-url
@@ -62,12 +62,24 @@ This backend service powers the API layer for the MBG web application. It handle
 
 The backend will run on http://localhost:8800.
 
+## Deploying to Vercel
+
+Set these in the Vercel project (Settings > Environment Variables), then redeploy:
+
+- `DATABASE_URL`, `JWT_SECRET`, `OPENROUTER_API_KEY`, `OPENROUTER_API_KEYCLASSIFICATION`, `GEMINI_API_KEY`
+- `FRONTEND_URL`: the website address, used for CORS and for links in emails
+- `MAIL_USER`, `MAIL_PASS`: Gmail account and App Password that send password reset emails
+
+Without `MAIL_USER` and `MAIL_PASS`, password reset is off on Vercel. Locally, the reset link is printed in the terminal instead.
+
 ## Main API endpoints
 
 ### Authentication
 
 - POST /api/auth/register
 - POST /api/auth/login
+- POST /api/auth/forgot-password
+- POST /api/auth/reset-password
 
 ### Menus
 
@@ -95,7 +107,9 @@ The backend will run on http://localhost:8800.
 
 ## Notes
 
-- Tables: students, users, user_allergies, menus, requests, ratings, feedbacks, normalization_traces. See `migrations/001_init_supabase.sql`.
+- Tables: students, users, user_allergies, menus, requests, ratings, feedbacks, normalization_traces. See `migrations/`.
 - Students can only register with a NIS that exists in the `students` table.
-- Uploaded menu images are stored in the uploads folder.
+- Uploaded menu images are stored in the database (`menus.image_data`) and served from `/uploads/<file>`.
 - The normalization pipeline is used to clean and validate menu inputs and allergy details.
+- Allergies outside the standard categories are saved as `LAINNYA`. The student's original text is always kept in `users.allergy_note`.
+- Run `npm test` to check menu and allergy matching.
